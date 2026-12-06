@@ -1,0 +1,262 @@
+name: samopoznanie
+
+services:
+  api-gateway:
+    image: nginx:alpine
+    networks:
+      - psy-net
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro,z
+    depends_on:
+      - frontend
+      - payment
+      - management
+
+  postgres:
+    image: postgres:17-alpine
+    networks:
+      - psy-net
+    env_file:
+      - postgres.env
+    environment:
+      MOODLE_DB_PASS: ${MOODLE_DB_PASS:?Set MOODLE_DB_PASS in .env}
+      PAYMENT_DB_PASS: ${PAYMENT_DB_PASS:?Set PAYMENT_DB_PASS in .env}
+      MANAGEMENT_DB_PASS: ${MANAGEMENT_DB_PASS:?Set MANAGEMENT_DB_PASS in .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro,z
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      timeout: 5s
+      interval: 5m
+      start_interval: 15s
+      start_period: 30s
+
+  moodle:
+    profiles: [moodle]
+    build:
+      context: ../services/moodle
+    image: samopoznanie-moodle:local
+    networks:
+      - psy-net
+    ports:
+      - "127.0.0.1:${MOODLE_PORT:-8081}:80"
+    volumes:
+      - moodle_data:/var/www/moodledata
+    env_file:
+      - moodle.env
+    depends_on:
+      postgres:
+        condition:
+          service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/login/index.php > /dev/null || exit 1"]
+      timeout: 10s
+      start_period: 60s
+      start_interval: 5s
+      interval: 1h
+
+  moodle-cron:
+    profiles: [moodle]
+    pull_policy: never
+    image: samopoznanie-moodle:local
+    init: true
+    restart: unless-stopped
+    networks:
+      - psy-net
+    volumes:
+      - moodle_data:/var/www/moodledata
+    env_file:
+      - moodle.env
+    depends_on:
+      moodle:
+        condition: service_healthy
+    command:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          runuser -u www-data -- php /var/www/html/admin/cli/cron.php --keep-alive=60
+          sleep 15
+        done
+
+  nats:
+    image: nats:2.10-alpine
+    networks:
+      - psy-net
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    volumes:
+      - nats_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:8222/healthz || exit 1"]
+      timeout: 5s
+      start_period: 30s
+      start_interval: 5s
+      interval: 1h
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: services/frontend/Dockerfile
+    stop_grace_period: 40s
+    networks:
+      - psy-net
+    environment:
+      URL: ${URL}
+      MANAGEMENT_INTERNAL_URL: ${MANAGEMENT_INTERNAL_URL:-http://management:3003}
+      MANAGEMENT_PUBLIC_URL: ${MANAGEMENT_PUBLIC_URL:-${URL}}
+      PUBLIC_CONTACT_URL: ${PUBLIC_CONTACT_URL:-}
+      PAYMENT_INTERNAL_URL: ${PAYMENT_INTERNAL_URL:-http://payment:3000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      management:
+        condition: service_healthy
+      payment:
+        condition:
+          service_healthy
+
+  payment:
+    build:
+      context: ..
+      dockerfile: services/payment/Dockerfile
+    stop_grace_period: 40s
+    networks:
+      - psy-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/healthz || exit 1"]
+      timeout: 5s
+      start_period: 15s
+      start_interval: 5s
+      interval: 1m
+    env_file:
+      - payment.env
+    environment:
+      URL: ${URL}
+      PAYMENT_INTERNAL_TOKEN: ${PAYMENT_INTERNAL_TOKEN}
+      MANAGEMENT_INTERNAL_URL: ${MANAGEMENT_INTERNAL_URL:-http://management:3003}
+      MANAGEMENT_INTERNAL_TOKEN: ${MANAGEMENT_INTERNAL_TOKEN:-}
+      DEMO_AUTH: ${DEMO_AUTH:-false}
+      NATS_URL: ${NATS_URL:-nats://nats:4222}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      management:
+        condition: service_healthy
+      nats:
+        condition:
+          service_healthy
+      postgres:
+        condition: service_healthy
+
+  management:
+    build:
+      context: ..
+      dockerfile: services/management/Dockerfile
+    stop_grace_period: 40s
+    networks:
+      - psy-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3003/healthz || exit 1"]
+      timeout: 5s
+      start_period: 15s
+      start_interval: 5s
+      interval: 1m
+    environment:
+      URL: ${URL}
+      MOODLE_URL: ${MOODLE_URL}
+      MOODLE_INTERNAL_URL: ${MOODLE_INTERNAL_URL:-}
+      MOODLE_TOKEN: ${MOODLE_TOKEN:-}
+      MOODLE_TOKEN_MODE: ${MOODLE_TOKEN_MODE:-auto}
+      MOODLE_CREDENTIALS_KEY: ${MOODLE_CREDENTIALS_KEY:-}
+      MANAGEMENT_DATABASE_URL: ${MANAGEMENT_DATABASE_URL:-host=postgres user=management_user dbname=management_db}
+      MANAGEMENT_DB_PASS: ${MANAGEMENT_DB_PASS}
+      MANAGEMENT_OWNER_EMAIL: ${MANAGEMENT_OWNER_EMAIL:-}
+      MANAGEMENT_METHODIST_EMAIL: ${MANAGEMENT_METHODIST_EMAIL:-}
+      CALENDAR_TOKEN: ${CALENDAR_TOKEN:-}
+      CALDAV_LOGIN: ${CALDAV_LOGIN:-}
+      CALDAV_PASSWORD: ${CALDAV_PASSWORD:-}
+      MANAGEMENT_OWNER_PASSWORD: ${MANAGEMENT_OWNER_PASSWORD:-}
+      MANAGEMENT_METHODIST_PASSWORD: ${MANAGEMENT_METHODIST_PASSWORD:-}
+      MANAGEMENT_PARTICIPANT_PASSWORD: ${MANAGEMENT_PARTICIPANT_PASSWORD:-}
+      MANAGEMENT_DEMO_PASSWORD: ${MANAGEMENT_DEMO_PASSWORD:-}
+      MANAGEMENT_INTERNAL_TOKEN: ${MANAGEMENT_INTERNAL_TOKEN:-}
+      DEMO_AUTH: ${DEMO_AUTH:-false}
+      PAYMENT_INTERNAL_URL: ${PAYMENT_INTERNAL_URL:-http://payment:3000}
+      PAYMENT_INTERNAL_TOKEN: ${PAYMENT_INTERNAL_TOKEN:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - service_images:/var/lib/psy/service-images
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  provision:
+    profiles: [integrations]
+    build:
+      context: ..
+      dockerfile: services/provision/Dockerfile
+    stop_grace_period: 40s
+    networks:
+      - psy-net
+    env_file:
+      - provision.env
+    environment:
+      MANAGEMENT_INTERNAL_URL: ${MANAGEMENT_INTERNAL_URL:-http://management:3003}
+      MANAGEMENT_INTERNAL_TOKEN: ${MANAGEMENT_INTERNAL_TOKEN:-}
+      DEMO_AUTH: ${DEMO_AUTH:-false}
+      MOODLE_INTERNAL_URL: ${MOODLE_INTERNAL_URL}
+      MOODLE_URL: ${MOODLE_URL}
+      NATS_URL: ${NATS_URL:-nats://nats:4222}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      management:
+        condition:
+          service_healthy
+      nats:
+        condition:
+          service_healthy
+
+  notification:
+    profiles: [mail]
+    build:
+      context: ..
+      dockerfile: services/notification/Dockerfile
+    stop_grace_period: 40s
+    networks:
+      - psy-net
+    environment:
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      DEMO_AUTH: ${NOTIFICATION_DEMO:-false}
+      MANAGEMENT_INTERNAL_URL: ${MANAGEMENT_INTERNAL_URL:-http://management:3003}
+      MANAGEMENT_INTERNAL_TOKEN: ${MANAGEMENT_INTERNAL_TOKEN:-}
+      NOTIFICATION_COMMUNICATIONS_ENABLED: ${NOTIFICATION_COMMUNICATIONS_ENABLED:-true}
+      DEMO_EMAIL_DIR: ${DEMO_EMAIL_DIR:-/var/lib/psy/demo-emails}
+      URL: ${URL}
+      MOODLE_URL: ${MOODLE_URL}
+      NATS_URL: ${NATS_URL:-nats://nats:4222}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      management:
+        condition:
+          service_healthy
+      nats:
+        condition:
+          service_healthy
+    volumes:
+      - demo_emails:/var/lib/psy/demo-emails
+
+volumes:
+  pg_data:
+  moodle_data:
+  nats_data:
+  service_images:
+  demo_emails:
+
+networks:
+  psy-net:
+    driver: bridge

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1650" height="960" viewBox="0 0 1650 960" role="img" aria-labelledby="title desc">
+<title id="title">Архитектура «Самопознания»</title>
+<desc id="desc">Сервисы Docker Compose, HTTP-вызовы, SQL, события NATS JetStream и внешние интеграции.</desc>
+<defs>
+<marker id="arrow-http" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#526576"/></marker>
+<marker id="arrow-sql" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#526576"/></marker>
+<marker id="arrow-event" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7446a8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="245" y="120" width="1030" height="760" rx="16" fill="#f8fafc" stroke="#8496aa" stroke-width="2"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="650" y="146" font-size="15" font-weight="bold" fill="#526576">Docker Compose · samopoznanie</text>
+<g data-source="Browser" data-target="Gateway"><title>Browser → Gateway: HTTP · :8080</title><path d="M 700 83 L 700 104 L 495 104 L 495 155" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 700 83 L 700 104 L 495 104 L 495 155" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Browser" data-target="Moodle"><title>Browser → Moodle: HTTP · :8081</title><path d="M 850 54 L 1120 54 L 1120 165" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 850 54 L 1120 54 L 1120 165" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Gateway" data-target="Frontend"><title>Gateway → Frontend: HTTP</title><path d="M 495 231 L 495 300" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 495 231 L 495 300" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Gateway" data-target="Management"><title>Gateway → Management: HTTP</title><path d="M 590 178 L 760 178 L 760 440" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 590 178 L 760 178 L 760 440" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Gateway" data-target="Payment"><title>Gateway → Payment: HTTP</title><path d="M 400 205 L 280 205 L 280 510 L 320 510" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 400 205 L 280 205 L 280 510 L 320 510" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Frontend" data-target="Management"><title>Frontend → Management: HTTP</title><path d="M 590 330 L 700 330 L 700 440" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 590 330 L 700 330 L 700 440" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Frontend" data-target="Payment"><title>Frontend → Payment: HTTP</title><path d="M 460 376 L 460 490" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 460 376 L 460 490" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Payment" data-target="Management"><title>Payment → Management: HTTP</title><path d="M 525 510 L 665 510" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 525 510 L 665 510" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" marker-start="url(#arrow-http)" /></g>
+<g data-source="Provision" data-target="Management"><title>Provision → Management: HTTP</title><path d="M 1010 485 L 890 485" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 1010 485 L 890 485" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Notification" data-target="Management"><title>Notification → Management: HTTP</title><path d="M 1040 745 L 1040 650 L 930 650 L 930 515 L 890 515" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 1040 745 L 1040 650 L 930 650 L 930 515 L 890 515" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Management" data-target="Moodle"><title>Management → Moodle: HTTP</title><path d="M 840 440 L 840 300 L 1050 300 L 1050 265" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 840 440 L 840 300 L 1050 300 L 1050 265" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Moodle" data-target="Provision"><title>Moodle → Provision: HTTP · API и видео</title><path d="M 1145 265 L 1145 460" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 1145 265 L 1145 460" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" marker-start="url(#arrow-http)" /></g>
+<g data-source="Payment" data-target="NATS"><title>Payment → NATS: оплаты и возвраты</title><path d="M 525 552 L 600 552 L 600 775 L 665 775" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 525 552 L 600 552 L 600 775 L 665 775" fill="none" stroke="#7446a8" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#arrow-event)" /></g>
+<g data-source="NATS" data-target="Provision"><title>NATS → Provision: успешная оплата</title><path d="M 820 745 L 820 605 L 1110 605 L 1110 570" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 820 745 L 820 605 L 1110 605 L 1110 570" fill="none" stroke="#7446a8" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#arrow-event)" /></g>
+<g data-source="Provision" data-target="NATS"><title>Provision → NATS: доступы и чаты</title><path d="M 1165 570 L 1165 695 L 865 695 L 865 745" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 1165 570 L 1165 695 L 865 695 L 865 745" fill="none" stroke="#7446a8" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#arrow-event)" /></g>
+<g data-source="NATS" data-target="Notification"><title>NATS → Notification: уведомления</title><path d="M 890 790 L 1010 790" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 890 790 L 1010 790" fill="none" stroke="#7446a8" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#arrow-event)" /></g>
+<g data-source="Management" data-target="Postgres"><title>Management → Postgres: SQL</title><path d="M 705 530 L 705 660 L 485 660 L 485 745" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 705 530 L 705 660 L 485 660 L 485 745" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-sql)" /></g>
+<g data-source="Payment" data-target="Postgres"><title>Payment → Postgres: SQL</title><path d="M 400 572 L 400 745" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 400 572 L 400 745" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-sql)" /></g>
+<g data-source="Moodle" data-target="Postgres"><title>Moodle → Postgres: SQL</title><path d="M 1240 245 L 1260 245 L 1260 855 L 450 855 L 450 821" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 1240 245 L 1260 245 L 1260 855 L 450 855 L 450 821" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-sql)" /></g>
+<g data-source="Payment" data-target="YooKassa"><title>Payment → YooKassa: HTTPS</title><path d="M 320 552 L 105 552 L 105 480" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 320 552 L 105 552 L 105 480" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="YooKassa" data-target="Gateway"><title>YooKassa → Gateway: HTTPS · вебхук</title><path d="M 190 435 L 215 435 L 215 180 L 400 180" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 190 435 L 215 435 L 215 180 L 400 180" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Provision" data-target="Disk"><title>Provision → Disk: HTTPS · медиа</title><path d="M 1240 480 L 1400 480" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 1240 480 L 1400 480" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Provision" data-target="Telemost"><title>Provision → Telemost: HTTPS</title><path d="M 1240 545 L 1295 545 L 1295 605 L 1400 605" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 1240 545 L 1295 545 L 1295 605 L 1400 605" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Management" data-target="Calendar"><title>Management → Calendar: CalDAV · расписание</title><path d="M 890 455 L 970 455 L 970 345 L 1400 345" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 890 455 L 970 455 L 970 345 L 1400 345" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<g data-source="Notification" data-target="Mail"><title>Notification → Mail: SMTP</title><path d="M 1240 800 L 1400 800" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/><path d="M 1240 800 L 1400 800" fill="none" stroke="#526576" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-http)" /></g>
+<rect x="540.5" y="94" width="95.1" height="20" rx="4" fill="#f8fafc"/><text x="588" y="108.5" text-anchor="middle" font-size="13" fill="#526576">HTTP · :8080</text>
+<rect x="942.5" y="44" width="95.1" height="20" rx="4" fill="#f8fafc"/><text x="990" y="58.5" text-anchor="middle" font-size="13" fill="#526576">HTTP · :8081</text>
+<rect x="472.4" y="255" width="45.3" height="20" rx="4" fill="#f8fafc"/><text x="495" y="269.5" text-anchor="middle" font-size="13" fill="#526576">HTTP</text>
+<rect x="737.4" y="240" width="45.3" height="20" rx="4" fill="#f8fafc"/><text x="760" y="254.5" text-anchor="middle" font-size="13" fill="#526576">HTTP</text>
+<rect x="257.4" y="340" width="45.3" height="20" rx="4" fill="#f8fafc"/><text x="280" y="354.5" text-anchor="middle" font-size="13" fill="#526576">HTTP</text>
+<rect x="622.4" y="320" width="45.3" height="20" rx="4" fill="#f8fafc"/><text x="645" y="334.5" text-anchor="middle" font-size="13" fill="#526576">HTTP</text>
+<rect x="437.4" y="420" width="45.3" height="20" rx="4" fill="#f8fafc"/><text x="460" y="434.5" text-anchor="middle" font-size="13" fill="#526576">HTTP</text>
+<rect x="572.4" y="500" width="45.3" height="20" rx="4" fill="#f8fafc"/><text x="595" y="514.5" text-anchor="middle" font-size="13" fill="#526576">HTTP</text>
+<rect x="927.4" y="475" width="45.3" height="20" rx="4" fill="#f8fafc"/><text x="950" y="489.5" text-anchor="middle" font-size="13" fill="#526576">HTTP</text>
+<rect x="907.4" y="560" width="45.3" height="20" rx="4" fill="#f8fafc"/><text x="930" y="574.5" text-anchor="middle" font-size="13" fill="#526576">HTTP</text>
+<rect x="922.4" y="290" width="45.3" height="20" rx="4" fill="#f8fafc"/><text x="945" y="304.5" text-anchor="middle" font-size="13" fill="#526576">HTTP</text>
+<rect x="1077.0" y="400" width="136.0" height="20" rx="4" fill="#f8fafc"/><text x="1145" y="414.5" text-anchor="middle" font-size="13" fill="#526576">HTTP · API и видео</text>
+<rect x="528.2" y="605" width="143.5" height="20" rx="4" fill="#f8fafc"/><text x="600" y="619.5" text-anchor="middle" font-size="13" fill="#7446a8">оплаты и возвраты</text>
+<rect x="934.0" y="580" width="131.9" height="20" rx="4" fill="#f8fafc"/><text x="1000" y="594.5" text-anchor="middle" font-size="13" fill="#7446a8">успешная оплата</text>
+<rect x="1049.8" y="670" width="120.3" height="20" rx="4" fill="#f8fafc"/><text x="1110" y="684.5" text-anchor="middle" font-size="13" fill="#7446a8">доступы и чаты</text>
+<rect x="898.4" y="765" width="103.2" height="20" rx="4" fill="#f8fafc"/><text x="950" y="779.5" text-anchor="middle" font-size="13" fill="#7446a8">уведомления</text>
+<rect x="686.1" y="570" width="37.7" height="20" rx="4" fill="#f8fafc"/><text x="705" y="584.5" text-anchor="middle" font-size="13" fill="#526576">SQL</text>
+<rect x="381.1" y="645" width="37.7" height="20" rx="4" fill="#f8fafc"/><text x="400" y="659.5" text-anchor="middle" font-size="13" fill="#526576">SQL</text>
+<rect x="821.1" y="845" width="37.7" height="20" rx="4" fill="#f8fafc"/><text x="840" y="859.5" text-anchor="middle" font-size="13" fill="#526576">SQL</text>
+<rect x="183.2" y="542" width="53.5" height="20" rx="4" fill="#f8fafc"/><text x="210" y="556.5" text-anchor="middle" font-size="13" fill="#526576">HTTPS</text>
+<rect x="253.6" y="170" width="112.8" height="20" rx="4" fill="#f8fafc"/><text x="310" y="184.5" text-anchor="middle" font-size="13" fill="#526576">HTTPS · вебхук</text>
+<rect x="1265.4" y="455" width="109.1" height="20" rx="4" fill="#f8fafc"/><text x="1320" y="469.5" text-anchor="middle" font-size="13" fill="#526576">HTTPS · медиа</text>
+<rect x="1267.2" y="550" width="53.5" height="20" rx="4" fill="#f8fafc"/><text x="1294" y="564.5" text-anchor="middle" font-size="13" fill="#526576">HTTPS</text>
+<rect x="978.9" y="321" width="152.1" height="20" rx="4" fill="#f8fafc"/><text x="1055" y="335.5" text-anchor="middle" font-size="13" fill="#526576">CalDAV · расписание</text>
+<rect x="1296.4" y="775" width="47.2" height="20" rx="4" fill="#f8fafc"/><text x="1320" y="789.5" text-anchor="middle" font-size="13" fill="#526576">SMTP</text>
+<g id="Browser"><rect x="650" y="25" width="200" height="58" rx="12" fill="#eef2f7" stroke="#63768d" stroke-width="2"/>
+<text x="750.0" y="59.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#26374b">Браузер</text>
+</g>
+<g id="Gateway"><rect x="400" y="155" width="190" height="76" rx="12" fill="#fff0d6" stroke="#996522" stroke-width="2"/>
+<text x="495.0" y="188.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#503612">api-gateway</text>
+<text x="495.0" y="208.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#503612">Nginx</text>
+</g>
+<g id="Frontend"><rect x="400" y="300" width="190" height="76" rx="12" fill="#d8f3ec" stroke="#167467" stroke-width="2"/>
+<text x="495.0" y="333.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#123d37">frontend</text>
+<text x="495.0" y="353.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#123d37">Сайт и каталог</text>
+</g>
+<g id="Payment"><rect x="320" y="490" width="205" height="82" rx="12" fill="#d8f3ec" stroke="#167467" stroke-width="2"/>
+<text x="422.5" y="526.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#123d37">payment</text>
+<text x="422.5" y="546.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#123d37">Оплата и возвраты</text>
+</g>
+<g id="Management"><rect x="665" y="440" width="225" height="90" rx="12" fill="#d8f3ec" stroke="#167467" stroke-width="2"/>
+<text x="777.5" y="480.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#123d37">management</text>
+<text x="777.5" y="500.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#123d37">ЛК, группы и заказы</text>
+</g>
+<g id="Moodle"><rect x="1000" y="165" width="240" height="100" rx="12" fill="#fff0d6" stroke="#996522" stroke-width="2"/>
+<text x="1120.0" y="200.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#503612">moodle + moodle-cron</text>
+<text x="1120.0" y="220.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#503612">Курсы и фоновые задачи</text>
+<text x="1120.0" y="240.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#503612">Профиль moodle</text>
+</g>
+<g id="Provision"><rect x="1010" y="460" width="230" height="110" rx="12" fill="#d8f3ec" stroke="#167467" stroke-width="2"/>
+<text x="1125.0" y="500.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#123d37">provision</text>
+<text x="1125.0" y="520.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#123d37">Доступы, видео, чаты</text>
+<text x="1125.0" y="540.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#123d37">Профиль integrations</text>
+</g>
+<g id="NATS"><rect x="665" y="745" width="225" height="76" rx="12" fill="#fff0d6" stroke="#996522" stroke-width="2"/>
+<text x="777.5" y="778.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#503612">nats</text>
+<text x="777.5" y="798.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#503612">JetStream</text>
+</g>
+<g id="Notification"><rect x="1010" y="745" width="230" height="92" rx="12" fill="#d8f3ec" stroke="#167467" stroke-width="2"/>
+<text x="1125.0" y="776.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#123d37">notification</text>
+<text x="1125.0" y="796.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#123d37">Письма</text>
+<text x="1125.0" y="816.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#123d37">Профиль mail</text>
+</g>
+<g id="Postgres"><rect x="320" y="745" width="205" height="76" rx="12" fill="#fff0d6" stroke="#996522" stroke-width="2"/>
+<text x="422.5" y="778.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#503612">postgres</text>
+<text x="422.5" y="798.0" text-anchor="middle" font-size="13" font-weight="normal" fill="#503612">PostgreSQL</text>
+</g>
+<g id="YooKassa"><rect x="20" y="410" width="170" height="70" rx="12" fill="#eef2f7" stroke="#63768d" stroke-width="2"/>
+<text x="105.0" y="450.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#26374b">ЮKassa</text>
+</g>
+<g id="Calendar"><rect x="1400" y="310" width="220" height="70" rx="12" fill="#eef2f7" stroke="#63768d" stroke-width="2"/>
+<text x="1510.0" y="350.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#26374b">Яндекс Календарь</text>
+</g>
+<g id="Disk"><rect x="1400" y="455" width="220" height="70" rx="12" fill="#eef2f7" stroke="#63768d" stroke-width="2"/>
+<text x="1510.0" y="495.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#26374b">Яндекс Диск</text>
+</g>
+<g id="Telemost"><rect x="1400" y="570" width="220" height="70" rx="12" fill="#eef2f7" stroke="#63768d" stroke-width="2"/>
+<text x="1510.0" y="610.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#26374b">Яндекс Телемост</text>
+</g>
+<g id="Mail"><rect x="1400" y="765" width="220" height="70" rx="12" fill="#eef2f7" stroke="#63768d" stroke-width="2"/>
+<text x="1510.0" y="805.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#26374b">SMTP-сервер</text>
+</g>
+<g font-size="13" fill="#526576">
+<path d="M 265 915 H 310" stroke="#526576" stroke-width="2" marker-end="url(#arrow-http)"/><text x="323" y="920">Вызовы и SQL</text>
+<path d="M 500 915 H 545" stroke="#7446a8" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arrow-event)"/><text x="558" y="920">События JetStream</text>
+<rect x="780" y="905" width="20" height="20" rx="4" fill="#d8f3ec" stroke="#167467"/><text x="810" y="920">Самописные</text>
+<rect x="940" y="905" width="20" height="20" rx="4" fill="#fff0d6" stroke="#996522"/><text x="970" y="920">Готовые</text>
+<rect x="1080" y="905" width="20" height="20" rx="4" fill="#eef2f7" stroke="#63768d"/><text x="1110" y="920">Внешние системы</text>
+</g></g></svg>

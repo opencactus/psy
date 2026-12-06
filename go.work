@@ -1,0 +1,10 @@
+go 1.25.11
+
+use (
+	./pkg/api
+	./services/frontend
+	./services/notification
+	./services/payment
+	./services/provision
+	./services/management
+)
