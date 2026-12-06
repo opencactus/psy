@@ -1,0 +1,396 @@
+package views
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/google/uuid"
+)
+
+type Service struct {
+	ID           int    `json:"id"`
+	Title        string `json:"title"`
+	OldPrice     int    `json:"old_price"`
+	Price        int    `json:"price"`
+	ShortDesc    string `json:"short_desc"`
+	FullDesc     string `json:"full_desc"`
+	Image        string `json:"image"`
+	CategoryID   string `json:"category_id"`
+	CategoryName string `json:"category_name"`
+	Reviews   []struct {
+		Review Review `json:"reviews_id"`
+	} `json:"reviews"`
+}
+
+type Review struct {
+	ID     int    `json:"id"`
+	Author string `json:"author"`
+	Text   string `json:"text"`
+	Link   string `json:"link"`
+}
+
+type HomepageData struct {
+	PageTitle    string `json:"page_title"`
+	HeroTitle    string `json:"hero_title"`
+	HeroSubtitle string `json:"hero_subtitle"`
+	HeroButton   string `json:"hero_button"`
+	FooterTitle  string `json:"footer_title"`
+	FooterDesc   string `json:"footer_desc"`
+	ContactPhone string `json:"contact_phone"`
+	ContactEmail string `json:"contact_email"`
+}
+
+type Homepage struct {
+	CatalogURL string
+	Services   []Service
+	Reviews    []Review
+	Data       HomepageData
+}
+
+type serviceCategory struct {
+	ID       string
+	Name     string
+	Services []Service
+}
+
+func (hp *Homepage) groupedServices() ([]serviceCategory, []Service) {
+	var groups []serviceCategory
+	var uncategorized []Service
+	positions := make(map[string]int)
+	for _, service := range hp.Services {
+		if service.CategoryID == "" {
+			uncategorized = append(uncategorized, service)
+			continue
+		}
+		index, exists := positions[service.CategoryID]
+		if !exists {
+			index = len(groups)
+			positions[service.CategoryID] = index
+			groups = append(groups, serviceCategory{ID: service.CategoryID, Name: service.CategoryName})
+		}
+		groups[index].Services = append(groups[index].Services, service)
+	}
+	return groups, uncategorized
+}
+
+templ (hp *Homepage) Layout(orderID string) {
+	<!DOCTYPE html>
+	<html lang="ru">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<meta name="htmx-config" content='{"selfRequestsOnly": false}'/>
+			<title>{ hp.Data.PageTitle }</title>
+			<link rel="preconnect" href="https://fonts.googleapis.com"/>
+			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+			<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+			<link rel="stylesheet" href="/static/base.css?v=layout-20261203"/>
+			<link rel="stylesheet" href="/static/style.css?v=layout-20261203"/>
+			<script src="/static/htmx.min.js"></script>
+		</head>
+		<body class="public-home">
+			<a class="public-account-link" data-account-link href="/office/login">Личный кабинет</a>
+			@PublicWaves()
+			<main>
+				<section class="screen-section public-hero" id="home">
+					<div class="glass-block hero-content">
+						<h1>{ hp.Data.HeroTitle }</h1>
+						<p>{ hp.Data.HeroSubtitle }</p>
+						<button class="btn" type="button" data-scroll-to="services">
+							{ hp.Data.HeroButton }
+							<svg class="outline-icon" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M12 4v15m-5-5 5 5 5-5"></path>
+							</svg>
+						</button>
+					</div>
+				</section>
+				{ children... }
+			</main>
+			<footer>
+				<h3>{ hp.Data.FooterTitle }</h3>
+				<p>{ hp.Data.FooterDesc }</p>
+				if hp.Data.ContactPhone != "" || hp.Data.ContactEmail != "" {
+					<div class="contact-info">
+						if hp.Data.ContactPhone != "" {
+							<p><strong>Телефон:</strong> { hp.Data.ContactPhone }</p>
+						}
+						if hp.Data.ContactEmail != "" {
+							<p><strong>Email:</strong> { hp.Data.ContactEmail }</p>
+						}
+					</div>
+				}
+				<p><a href="/cabinet">Личный кабинет</a></p>
+			</footer>
+			<div
+				id="modal"
+				class={ "modal-overlay", templ.KV("active", orderID != "") }
+				data-modal-overlay
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="modal-title"
+				tabindex="-1"
+			>
+				if orderID != "" {
+					@PaymentPollingCard(orderID)
+				}
+			</div>
+			<script src="/static/homepage.js?v=service-tab-motion-20261206" defer></script>
+		</body>
+	</html>
+}
+
+templ PublicWaves() {
+	<div class="bg-animation" aria-hidden="true">
+		<svg class="waves" viewBox="0 0 1440 810" preserveAspectRatio="none" focusable="false">
+			<defs>
+				<linearGradient id="wave-wash" x1="0" y1="0" x2="0" y2="1">
+					<stop stop-color="#008080" stop-opacity=".17"></stop>
+					<stop offset="1" stop-color="#008080" stop-opacity="0"></stop>
+				</linearGradient>
+				<linearGradient id="wave-ink">
+					<stop stop-color="#008080" stop-opacity=".12"></stop>
+					<stop offset=".28" stop-color="#008080" stop-opacity=".40"></stop>
+					<stop offset=".68" stop-color="#008080" stop-opacity=".28"></stop>
+					<stop offset="1" stop-color="#008080" stop-opacity=".08"></stop>
+				</linearGradient>
+			</defs>
+			<g transform="translate(0 -44)">
+				<g class="public-wave-tide public-wave-tide-back">
+					<path class="public-wave-fill" d="M-140 391C84 300 249 280 478 367S829 478 1059 340 1395 273 1580 333V725H-140Z"></path>
+					<path class="public-wave-crest" d="M-140 391C84 300 249 280 478 367S829 478 1059 340 1395 273 1580 333"></path>
+				</g>
+				<g class="public-wave-tide">
+					<path class="public-wave-fill" d="M-140 506C75 450 256 313 481 401S816 595 1052 462 1399 335 1580 418V792H-140Z"></path>
+					<path class="public-wave-crest" d="M-140 506C75 450 256 313 481 401S816 595 1052 462 1399 335 1580 418"></path>
+				</g>
+				<g class="public-wave-tide public-wave-tide-front">
+					<path class="public-wave-fill" d="M-140 605C95 477 252 489 485 571S849 662 1091 549 1406 507 1580 552V869H-140Z"></path>
+					<path class="public-wave-crest" d="M-140 605C95 477 252 489 485 571S849 662 1091 549 1406 507 1580 552"></path>
+				</g>
+			</g>
+		</svg>
+	</div>
+}
+
+templ ServiceCard(svc Service, catalogURL string) {
+	<article class="glass-block service-card">
+		if strings.HasPrefix(svc.Image, "/media/services/") {
+			<img src={ svc.Image } alt="" loading="lazy" decoding="async"/>
+		} else if svc.Image != "" {
+			<img src={ fmt.Sprintf("%s/assets/%s", catalogURL, svc.Image) } alt={ svc.Title } loading="lazy" decoding="async"/>
+		}
+		<div class="service-card-content">
+			<h3>{ svc.Title }</h3>
+			<p>{ svc.ShortDesc }</p>
+			<div class="service-card-footer">
+				<div class="price">
+					if svc.Price > 0 {
+						if svc.OldPrice != 0 {
+							<del class="discount">{ svc.OldPrice } ₽</del>
+						}
+						<span>{ svc.Price } ₽</span>
+					}
+				</div>
+				<button
+					class="service-card-button"
+					type="button"
+					aria-label={ "Подробнее: " + svc.Title }
+					aria-haspopup="dialog"
+					hx-get={ fmt.Sprintf("/services/%d/description", svc.ID) }
+					hx-target="#modal"
+					hx-swap="innerHTML"
+					data-open-modal
+				>
+					Подробнее
+					<svg class="outline-icon" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M4 12h15m-6-5 6 5-6 5"></path>
+					</svg>
+				</button>
+			</div>
+		</div>
+	</article>
+}
+
+templ ModalClose() {
+	<button class="close-btn" type="button" aria-label="Закрыть" data-close-modal>&times;</button>
+}
+
+templ ContactButton(contactURL string) {
+	<a class="btn" href={ contactURL } target="_blank" rel="noopener">
+		Связаться
+		<svg class="outline-icon" viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M13 5h6v6m0-6-8 8m8 1v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"></path>
+		</svg>
+	</a>
+}
+
+templ ModalDescription(svc Service, contactURL string) {
+	<div class="glass-block modal-content" id="modal-content">
+		@ModalClose()
+		<div id="modal-description">
+			<h2 id="modal-title" tabindex="-1">{ svc.Title }</h2>
+			<div class="modal-split">
+				<div class="modal-col">
+					<h3 class="modal-reviews-title">Описание</h3>
+					<div class="modal-description-section">
+						@templ.Raw(svc.FullDesc)
+					</div>
+				</div>
+				if len(svc.Reviews) > 0 {
+					<div class="modal-col">
+						<h3 class="modal-reviews-title">Отзывы участников</h3>
+						<div class="modal-reviews-list">
+							for _, junction := range svc.Reviews {
+								@MiniReviewCard(junction.Review)
+							}
+						</div>
+					</div>
+				}
+			</div>
+			<div class="service-modal-actions">
+				if svc.Price > 0 {
+					<button class="btn" type="button" data-show-payment>Приобрести</button>
+				} else if contactURL != "" {
+					@ContactButton(contactURL)
+				} else {
+					<p>Контакт для этой услуги пока не указан.</p>
+				}
+			</div>
+		</div>
+		if svc.Price > 0 {
+			<div id="modal-payment" class="hidden">
+				<h2 id="payment-title" tabindex="-1">{ svc.Title }</h2>
+				<p id="payment-status" class="payment-status" aria-live="polite"></p>
+				<div id="payment-account-required" class="payment-account-required hidden">
+					<p>Для оплаты войдите в личный кабинет или зарегистрируйтесь.</p>
+					<div class="payment-account-actions">
+						<a href="/office/login">Войти</a>
+						<a href="/office/register">Зарегистрироваться</a>
+					</div>
+				</div>
+				<div class="payment-actions">
+					<form
+						class="hidden"
+						id="payment-form"
+						hx-post="/api/v1/payment/checkout"
+						hx-swap="none"
+						hx-disabled-elt="find button[type=submit]"
+					>
+						<input type="hidden" name="service_id" value={ strconv.Itoa(svc.ID) }/>
+						<input type="hidden" name="idempotency_key" value={ uuid.New().String() }/>
+						<button class="btn" type="submit">Оплатить { svc.Price } ₽</button>
+					</form>
+					if contactURL != "" {
+						@ContactButton(contactURL)
+					}
+				</div>
+				<button class="payment-back" type="button" data-show-description>К описанию</button>
+			</div>
+		}
+	</div>
+}
+
+templ MiniReviewCard(rev Review) {
+	<div class="glass-block mini-review-card">
+		<div class="mini-quote-icon" aria-hidden="true">&ldquo;</div>
+		<p class="mini-review-text">{ rev.Text } </p>
+		<p class="mini-reviewer-name">
+			— { rev.Author }
+			if rev.Link != "" {
+				<a href={ rev.Link }>Ссылка</a>
+			}
+		</p>
+	</div>
+}
+
+templ ReviewCard(rev Review) {
+	<div class="glass-block review-card">
+		<div>
+			<div class="quote-icon">&ldquo;</div>
+			<p>{ rev.Text } </p>
+		</div>
+		<p class="reviewer-name">— { rev.Author } </p>
+	</div>
+}
+
+templ PaymentPollingCard(orderID string) {
+	<div
+		class="glass-block modal-content modal-payment-open"
+		hx-get={ fmt.Sprintf("/orders/status?order_id=%s", orderID) }
+		hx-trigger="load, every 2s"
+		hx-swap="outerHTML"
+	>
+		@ModalClose()
+		<h2 id="modal-title" tabindex="-1">Проверяем оплату…</h2>
+		<p>Обычно это занимает несколько секунд. Пожалуйста, подождите.</p>
+	</div>
+}
+
+templ PaymentSuccessCard() {
+	<div class="glass-block modal-content modal-payment-open payment-success">
+		@ModalClose()
+		<h2 id="modal-title" tabindex="-1">Успешная оплата</h2>
+		<p>Покупка и доступ к курсам будут доступны в личном кабинете.</p>
+		<div class="service-modal-actions">
+			<a class="btn" href="/office/">Перейти в личный кабинет</a>
+		</div>
+	</div>
+}
+
+templ PaymentFailedCard() {
+	<div class="glass-block modal-content">
+		@ModalClose()
+		<h2 id="modal-title" tabindex="-1">Оплата отменена</h2>
+	</div>
+}
+
+templ (hp *Homepage) Index(orderID string) {
+	@hp.Layout(orderID) {
+		<section class="screen-section public-section" id="services">
+			<h2 class="public-section-heading">Услуги</h2>
+			{{ categories, uncategorized := hp.groupedServices() }}
+			if len(categories) > 0 {
+				<div class="public-category-tabs" role="tablist" aria-label="Категории услуг" data-public-category-tabs>
+					for index, category := range categories {
+						<button
+							type="button"
+							role="tab"
+							id={ "service-tab-" + category.ID }
+							aria-selected={ strconv.FormatBool(index == 0) }
+							aria-controls={ "service-category-" + category.ID }
+							tabindex={ strconv.Itoa(-min(index, 1)) }
+						>{ category.Name }</button>
+					}
+				</div>
+				for index, category := range categories {
+					<div role="tabpanel" id={ "service-category-" + category.ID } aria-labelledby={ "service-tab-" + category.ID } hidden?={ index != 0 }>
+						@hp.ServiceGrid(category.Services)
+					</div>
+				}
+			}
+			if len(uncategorized) > 0 {
+				@hp.ServiceGrid(uncategorized)
+			}
+			if len(hp.Services) == 0 {
+				<p>Услуг пока нет.</p>
+			}
+		</section>
+		<section class="screen-section public-section" id="reviews">
+			<h2 class="public-section-heading">Отзывы</h2>
+			<div class="reviews-container">
+				for _, rev := range hp.Reviews {
+					@ReviewCard(rev)
+				}
+			</div>
+		</section>
+	}
+}
+
+templ (hp *Homepage) ServiceGrid(services []Service) {
+	<div class="services-grid">
+		for _, svc := range services {
+			@ServiceCard(svc, hp.CatalogURL)
+		}
+	</div>
+}

@@ -1,0 +1,24 @@
+<?php
+$string['addtocourse'] = 'Добавить в курс';
+$string['alreadyadded'] = 'Добавлено в курс';
+$string['availabletoadd'] = 'Можно добавить';
+$string['createfoldertask'] = 'Создание папки курса на Яндекс Диске';
+$string['diskauthorizationfailed'] = 'Яндекс Диск отклонил токен или права аккаунта хранилища.';
+$string['diskunavailable'] = 'Яндекс Диск временно недоступен. Обновите список, чтобы повторить попытку.';
+$string['filemissing'] = 'Файл недоступен';
+$string['filename'] = 'Файл';
+$string['filesize'] = 'Размер';
+$string['filestatus'] = 'Статус';
+$string['foldermissing'] = 'Папка курса ещё не готова или недоступна. Проверьте её в разделе «Медиа на Яндекс Диске».';
+$string['folderpath'] = 'Папка на Яндекс Диске {$a}';
+$string['folderpending'] = 'Папка курса готовится. Обновите список через минуту или запустите проверку сейчас.';
+$string['invalidcourse'] = 'Выберите корректный курс.';
+$string['missingconfig'] = 'Подключение к медиасервису не настроено. Обратитесь к администратору сайта.';
+$string['nofiles'] = 'В папке курса пока нет видео MP4.';
+$string['openfolder'] = 'Открыть папку';
+$string['pluginname'] = 'Медиа на Яндекс Диске';
+$string['psy_media:managecoursemedia'] = 'Управлять медиа курса на Яндекс Диске';
+$string['refreshfiles'] = 'Обновить список';
+$string['replacevideo'] = 'Заменить видео';
+$string['retryfolder'] = 'Проверить и создать папку';
+$string['uploadinstructions'] = 'Загрузите видео MP4 в папку курса и обновите список, чтобы добавить их в курс.';

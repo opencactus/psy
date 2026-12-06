@@ -1,0 +1,24 @@
+<?php
+$string['addtocourse'] = 'Add to course';
+$string['alreadyadded'] = 'Added to the course';
+$string['availabletoadd'] = 'Ready to add';
+$string['createfoldertask'] = 'Create a Yandex Disk course folder';
+$string['diskauthorizationfailed'] = 'Yandex Disk rejected the storage account token or permissions.';
+$string['diskunavailable'] = 'The Yandex Disk service is temporarily unavailable. Refresh the list to try again.';
+$string['filemissing'] = 'File unavailable';
+$string['filename'] = 'File';
+$string['filesize'] = 'Size';
+$string['filestatus'] = 'Status';
+$string['foldermissing'] = 'The course folder is still being prepared or is unavailable. Check Media on Yandex Disk in this course.';
+$string['folderpath'] = 'Yandex Disk folder {$a}';
+$string['folderpending'] = 'The course folder is being prepared. Refresh the list in a minute or request an immediate check.';
+$string['invalidcourse'] = 'Choose a valid course.';
+$string['missingconfig'] = 'The connection to the media service is not configured. Contact the site administrator.';
+$string['nofiles'] = 'The course folder has no MP4 videos yet.';
+$string['openfolder'] = 'Open folder';
+$string['pluginname'] = 'Media on Yandex Disk';
+$string['psy_media:managecoursemedia'] = 'Manage Yandex Disk media for a course';
+$string['refreshfiles'] = 'Refresh list';
+$string['replacevideo'] = 'Replace video';
+$string['retryfolder'] = 'Check and create folder';
+$string['uploadinstructions'] = 'Upload MP4 videos to the course folder, then refresh this list to add them to the course.';
