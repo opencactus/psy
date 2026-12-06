@@ -1,0 +1,596 @@
+package main
+
+templ pageHead(title string, siteName string) {
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<title>{ pageTitle(title, siteName) }</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com"/>
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+		<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+		<link rel="stylesheet" href="/static/base.css?v=layout-20261203"/>
+		<link rel="stylesheet" href="/static/office.css?v=group-teachers-20261206"/>
+	</head>
+}
+
+templ background() {
+	<div class="bg-animation">
+		<svg class="waves" viewBox="0 0 1000 500" preserveAspectRatio="none">
+			<path d="M-100,250 C100,400 300,100 500,250 C700,400 900,100 1100,250"></path>
+			<path d="M-100,150 C150,300 350,50 550,200 C750,350 950,100 1100,150"></path>
+			<path d="M-100,350 C200,100 400,450 600,300 C800,150 1000,450 1100,350"></path>
+			<path d="M0,100 C250,500 500,0 750,500 C1000,0 1250,500 1500,100"></path>
+		</svg>
+	</div>
+}
+
+templ officeHeader(session Session, siteName string, moodleURL string) {
+	<header class="office-header">
+		<strong>{ siteName }</strong>
+		<a href="/">На главную</a>
+		<a href={ moodleURL } target="_blank" rel="noopener noreferrer">Moodle <span aria-hidden="true">↗</span></a>
+		if session.Role == "owner" || session.Role == "methodist" {
+			<a href="https://calendar.yandex.ru/" target="_blank" rel="noopener noreferrer">Календарь <span aria-hidden="true">↗</span></a>
+		} else if len(session.Calendars) == 1 {
+			<a href={ session.Calendars[0].URL } target="_blank" rel="noopener noreferrer">Календарь <span aria-hidden="true">↗</span></a>
+		} else if len(session.Calendars) > 1 {
+			<details class="office-calendar-menu">
+				<summary>Календари</summary>
+				<ul>
+					for _, calendar := range session.Calendars {
+						<li><a href={ calendar.URL } target="_blank" rel="noopener noreferrer">{ calendar.Name }</a></li>
+					}
+				</ul>
+			</details>
+		}
+		<span class="office-muted">{ session.Email }</span>
+		<form method="post" action="/office/logout"><input type="hidden" name="csrf" value={ session.CSRF }/><button class="btn" type="submit">Выйти</button></form>
+	</header>
+}
+
+templ ownerTabs(session Session, activeTab string) {
+	<nav class="office-tabs" aria-label="Разделы кабинета">
+		<a class={ templ.KV("active", activeTab == "clients") } href="/office/?tab=clients&subtab=flows">Клиенты</a>
+		if session.Role == "owner" {
+			<a class={ templ.KV("active", activeTab == "content") } href="/office/?tab=content&subtab=services">Контент</a>
+			<a class={ templ.KV("active", activeTab == "roles") } href="/office/?tab=roles&subtab=categories">Роли и категории</a>
+			<a class={ templ.KV("active", activeTab == "organization") } href="/office/?tab=organization&subtab=orders">Организация</a>
+		} else if session.Role == "methodist" {
+			<a class={ templ.KV("active", activeTab == "organization") } href="/office/?tab=organization&subtab=teachers">Организация</a>
+		}
+	</nav>
+}
+
+templ clientSubtabs(active string) {
+	<nav class="office-subtabs" aria-label="Клиенты">
+		<a class={ templ.KV("active", active == "flows") } href="/office/?tab=clients&subtab=flows">Потоки</a>
+		<a class={ templ.KV("active", active == "groups") } href="/office/?tab=clients&subtab=groups">Группы</a>
+		<a class={ templ.KV("active", active == "participants") } href="/office/?tab=clients&subtab=participants">Участники</a>
+		<a class={ templ.KV("active", active == "special-groups") } href="/office/?tab=clients&subtab=special-groups">Специальные группы</a>
+		<a class={ templ.KV("active", active == "new-students") } href="/office/?tab=clients&subtab=new-students">Новые студенты<span data-distribution-count="students"></span></a>
+		<a class={ templ.KV("active", active == "new-clients") } href="/office/?tab=clients&subtab=new-clients">Новые клиенты<span data-distribution-count="clients"></span></a>
+	</nav>
+}
+
+templ contentSubtabs(active string) {
+	<nav class="office-subtabs" aria-label="Контент">
+		<a class={ templ.KV("active", active == "services") } href="/office/?tab=content&subtab=services">Услуги</a>
+		<a class={ templ.KV("active", active == "reviews") } href="/office/?tab=content&subtab=reviews">Отзывы</a>
+		<a class={ templ.KV("active", active == "homepage") } href="/office/?tab=content&subtab=homepage">Содержание</a>
+		<a class={ templ.KV("active", active == "moodle") } href="/office/?tab=content&subtab=moodle">Moodle</a>
+	</nav>
+}
+
+templ rolesSubtabs(active string) {
+	<nav class="office-subtabs" aria-label="Роли и категории">
+		<a class={ templ.KV("active", active == "categories") } href="/office/?tab=roles&subtab=categories">Категории</a>
+		<a class={ templ.KV("active", active == "classes") } href="/office/?tab=roles&subtab=classes">Классы</a>
+	</nav>
+}
+
+templ organizationSubtabs(active string, owner bool) {
+	<nav class="office-subtabs" aria-label="Организация">
+		<a class={ templ.KV("active", active == "teachers") } href="/office/?tab=organization&subtab=teachers">Преподаватели</a>
+		if owner {
+			<a class={ templ.KV("active", active == "employees") } href="/office/?tab=organization&subtab=employees">Сотрудники</a>
+			<a class={ templ.KV("active", active == "orders") } href="/office/?tab=organization&subtab=orders">Заказы</a>
+		}
+	</nav>
+}
+
+templ DashboardPage(session Session) {
+	@DashboardPageWithBrand(session, "")
+}
+
+templ DashboardPageWithBrand(session Session, siteName string) {
+	if session.Role == "owner" || session.Role == "methodist" {
+		@OwnerPageWithBrand(session, "clients", "flows", siteName, defaultMoodleURL)
+	} else {
+		@ParticipantPageWithBrand(session, "overview", defaultMoodleURL, siteName)
+	}
+}
+
+templ OwnerPage(session Session, activeTab string, activeSubtab string) {
+	@OwnerPageWithBrand(session, activeTab, activeSubtab, "", defaultMoodleURL)
+}
+
+templ OwnerPageWithBrand(session Session, activeTab string, activeSubtab string, siteName string, moodleURL string) {
+	<!DOCTYPE html>
+	<html lang="ru">
+		@pageHead("Кабинет", siteName)
+		<body>
+			@background()
+			<main class="screen-section office-page">
+				<div class="office-container">
+					@officeHeader(session, siteName, moodleURL)
+					@ownerTabs(session, activeTab)
+					<section class="glass-block office-panel" data-owner-dashboard data-csrf={ session.CSRF } data-role={ session.Role } data-active-tab={ activeTab } data-active-subtab={ activeSubtab }>
+						if activeTab == "clients" {
+							@clientSubtabs(activeSubtab)
+							@ClientPanel(activeSubtab, session.Role == "owner")
+						} else if activeTab == "content" && session.Role == "owner" {
+							@contentSubtabs(activeSubtab)
+							@ContentPanel(activeSubtab)
+						} else if activeTab == "roles" && session.Role == "owner" {
+							@rolesSubtabs(activeSubtab)
+							@RolesPanel(activeSubtab)
+						} else if activeTab == "organization" {
+							@organizationSubtabs(activeSubtab, session.Role == "owner")
+							@OrganizationPanel(activeSubtab)
+						} else {
+							@ClientPanel("flows", session.Role == "owner")
+						}
+					</section>
+					<dialog class="office-modal" data-office-modal aria-labelledby="office-modal-title" aria-describedby="office-modal-body">
+						<button class="office-modal-close" type="button" data-modal-close aria-label="Закрыть">×</button>
+						<h2 id="office-modal-title" data-modal-title>Детали</h2>
+						<div id="office-modal-body" data-modal-body></div>
+					</dialog>
+				</div>
+			</main>
+			<script src="/static/office.js?v=group-teachers-20261206" defer></script>
+		</body>
+	</html>
+}
+
+templ ClientPanel(active string, canManageParticipants bool) {
+	if active == "flows" {
+		<h1>Потоки</h1>
+		<p class="office-muted">Потоки объединяют группы и участников. Нажмите строку, чтобы открыть группы потока.</p>
+		<div class="office-actions">
+			<button class="btn" type="button" data-open-flow-create>Добавить поток</button>
+		</div>
+		<div class="office-table-wrap">
+			<table class="office-table">
+				<thead>
+					<tr><th>№</th><th>Заметка</th><th>Группы</th><th>Участники</th><th>Создан</th><th>Завершён</th><th></th></tr>
+				</thead>
+				<tbody data-table="flows"><tr><td colspan="7">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+	} else if active == "groups" {
+		<h1>Группы</h1>
+		<p class="office-muted">Каждая группа принадлежит одному потоку. Нажмите строку, чтобы открыть участников.</p>
+		<div class="office-table-wrap office-record-list">
+			<table class="office-table office-record-table">
+				<thead>
+					<tr><th>№ потока</th><th>№</th><th>Заметка</th><th>Участники</th><th>Преподаватели</th><th>Чат</th><th>Календарь</th><th></th></tr>
+				</thead>
+				<tbody data-table="groups"><tr><td colspan="8">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+	} else if active == "special-groups" {
+		<h1>Специальные группы</h1>
+		<div class="office-actions">
+			<button class="btn" type="button" data-open-special-group-create>Добавить специальную группу</button>
+		</div>
+		<div class="office-table-wrap office-record-list">
+			<table class="office-table office-record-table">
+				<thead><tr><th>Название</th><th>Участники</th><th>Преподаватели</th><th>Чат</th><th>Календарь</th><th></th></tr></thead>
+				<tbody data-table="groups"><tr><td colspan="6">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+	} else if active == "participants" {
+		<h1>Участники</h1>
+		<p class="office-muted">Участники, их бизнес-тип и распределение по группам.</p>
+		if canManageParticipants {
+			<div class="office-actions">
+				<button class="btn" type="button" data-open-participant-create>Добавить участника</button>
+			</div>
+		}
+		<div class="office-table-wrap office-record-list">
+			<table class="office-table office-record-table participant-table">
+				<thead>
+					<tr><th>Имя</th><th>Фамилия</th><th>Email</th><th>Бизнес-тип</th><th>Класс</th><th>Марафон</th><th>Дата регистрации</th><th>Заметка</th><th>Группы</th><th>Moodle</th><th aria-label="Действия"></th></tr>
+				</thead>
+				<tbody data-table="participants"><tr><td colspan="11">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+	} else if active == "new-students" || active == "new-clients" {
+		if active == "new-students" {
+			<h1>Новые студенты</h1>
+			<p class="office-muted">Назначьте участников в группы потоков.</p>
+		} else {
+			<h1>Новые клиенты</h1>
+			<p class="office-muted">Назначьте участников в специальные группы.</p>
+		}
+		<div class="office-table-wrap">
+			<table class="office-table">
+				<thead><tr><th></th><th>Имя</th><th>Фамилия</th><th>Email</th><th>Услуга</th></tr></thead>
+				<tbody data-table="newcomers"><tr><td colspan="5">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+		<form class="office-form inline-form" data-assign-newcomers>
+			<div class="office-picker">
+				<input type="hidden" name="group_id" data-picker-value="newcomer-group"/>
+				<button class="btn" type="button" data-picker-open="newcomer-group">Выбрать группу</button>
+				<span class="office-picker-value" data-picker-label="newcomer-group">Группа не выбрана</span>
+			</div>
+			<span></span>
+			<button class="btn" type="submit">Назначить выбранных</button>
+		</form>
+	}
+}
+
+templ ContentPanel(active string) {
+	if active == "homepage" {
+		<h1>Содержание главной страницы</h1>
+		<form class="office-form" data-homepage-form>
+			<label>Название организации<input name="page_title" required/></label>
+			<label>Главный заголовок<input name="hero_title" required/></label>
+			<label>Слоган<textarea name="hero_subtitle" required></textarea></label>
+			<label>Текст кнопки<input name="hero_button" required/></label>
+			<label>Заголовок внизу страницы<input name="footer_title" required/></label>
+			<label>Описание внизу страницы<textarea name="footer_desc" required></textarea></label>
+			<label>Телефон<input name="contact_phone"/></label>
+			<label>Email<input name="contact_email" type="email"/></label>
+			<button class="btn" type="submit">Сохранить содержание</button>
+		</form>
+	} else if active == "reviews" {
+		<h1>Отзывы</h1>
+		<p class="office-muted">Видимость определяет отзывы организации внизу главной страницы.</p>
+		<div class="office-actions">
+			<button class="btn" type="button" data-open-review-create>Добавить отзыв</button>
+		</div>
+		<div class="office-table-wrap">
+			<table class="office-table">
+				<thead><tr><th>Автор</th><th>Текст</th><th>Источник</th><th>Видим</th><th></th></tr></thead>
+				<tbody data-table="reviews"><tr><td colspan="5">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+	} else if active == "moodle" {
+		<h1>Курсы Moodle</h1>
+		<p class="office-muted">Список автоматически синхронизируется с Moodle при открытии вкладки.</p>
+		<div class="office-actions">
+			<button class="btn" type="button" data-sync-moodle>Синхронизировать Moodle</button>
+		</div>
+		<div class="office-table-wrap">
+			<table class="office-table">
+				<thead><tr><th>Название</th><th>Курс в Moodle</th></tr></thead>
+				<tbody data-table="courses"><tr><td colspan="2">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+	} else {
+		<h1>Услуги</h1>
+		<p class="office-muted">Перетаскивайте строки, чтобы менять порядок услуг в категории.</p>
+		<div class="catalog-tabs office-category-tabs" role="tablist" aria-label="Категории услуг" data-service-category-tabs></div>
+		<p class="office-muted" data-category-sort-hint hidden>Перетащите вкладку за значок, чтобы изменить порядок на главной. С клавиатуры используйте Alt + стрелку.</p>
+		<div class="office-actions">
+			<button class="btn" type="button" data-open-service-create>Добавить услугу</button>
+			<button class="btn" type="button" data-open-service-archive>Архив услуг</button>
+		</div>
+		<div class="office-table-wrap" id="office-services-panel" role="tabpanel" aria-label="Услуги выбранной категории">
+			<table class="office-table">
+				<thead><tr><th></th><th>Название</th><th>Цена</th><th>Старая цена</th><th></th></tr></thead>
+				<tbody data-table="services" data-sortable><tr><td colspan="5">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+	}
+}
+
+templ RolesPanel(active string) {
+	if active == "categories" {
+		<h1>Категории услуг</h1>
+		<p class="office-muted">Флаги определяют бизнес-тип, распределение в группу, повторные покупки и необходимость календаря.</p>
+		<div class="office-table-wrap">
+			<table class="office-table">
+				<thead><tr><th>Название</th><th>Признаки</th><th></th></tr></thead>
+				<tbody data-table="categories"><tr><td colspan="3">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+		<form class="office-form category-create-form" data-create="category">
+			<input name="name" placeholder="Название" aria-label="Название категории" required/>
+			<div class="category-flags">
+				<label><input type="checkbox" name="makes_student" value="true"/> Делает студентом</label>
+				<label><input type="checkbox" name="requires_group" value="true"/> Требует группу</label>
+				<label><input type="checkbox" name="allow_repeat_purchase" value="true" checked/> Разрешить повторную покупку</label>
+				<label><input type="checkbox" name="requires_calendar" value="true"/> Требует календарь</label>
+			</div>
+			<button class="btn" type="submit">Добавить категорию</button>
+		</form>
+	} else {
+		<h1>Классы студентов</h1>
+		<div class="office-table-wrap">
+			<table class="office-table">
+				<thead><tr><th>Название</th><th>Обозначение</th><th></th></tr></thead>
+				<tbody data-table="classes"><tr><td colspan="3">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+		<form class="office-form inline-form" data-create="class">
+			<label>Название<input name="name" required/></label>
+			<label>Символ<input name="symbol"/></label>
+			<span></span>
+			<button class="btn" type="submit">Добавить класс</button>
+		</form>
+	}
+}
+
+templ OrganizationPanel(active string) {
+	if active == "orders" {
+		<h1>Заказы</h1>
+		<p class="office-muted">История приобретённых услуг и статусы оплаты.</p>
+		<div class="office-table-wrap">
+			<table class="office-table">
+				<thead><tr><th>Дата</th><th>Услуга</th><th>Статус</th><th>Возврат</th></tr></thead>
+				<tbody data-table="orders"><tr><td colspan="4">Загрузка…</td></tr></tbody>
+			</table>
+		</div>
+	} else if active == "teachers" {
+		<h1>Преподаватели</h1>
+		<div class="office-actions">
+			<button class="btn" type="button" data-add-teacher>Добавить преподавателя</button>
+		</div>
+		@StaffTable("teachers")
+	} else {
+		<h1>Сотрудники</h1>
+		<p class="office-muted">Методист</p>
+		@StaffTable("employees")
+	}
+}
+
+templ StaffTable(table string) {
+	<div class="office-table-wrap">
+		<table class="office-table">
+			<thead>
+				<tr><th>Имя</th><th>Фамилия</th><th>Email</th><th>Yandex</th><th aria-label="Действия"></th></tr>
+			</thead>
+			<tbody data-table={ table }><tr><td colspan="5">Загрузка…</td></tr></tbody>
+		</table>
+	</div>
+}
+
+templ ParticipantPage(session Session, active string, moodleURL string) {
+	@ParticipantPageWithBrand(session, active, moodleURL, "")
+}
+
+templ ParticipantPageWithBrand(session Session, active string, moodleURL string, siteName string) {
+	<!DOCTYPE html>
+	<html lang="ru">
+		@pageHead("Мой кабинет", siteName)
+		<body>
+			@background()
+			<main class="screen-section office-page">
+				<div class="office-container">
+					@officeHeader(session, siteName, moodleURL)
+					<nav class="office-tabs" aria-label="Личный кабинет">
+						<a class={ templ.KV("active", active == "overview") } href="/office/?tab=overview">Обзор</a>
+						if session.Role != "teacher" {
+							<a class={ templ.KV("active", active == "purchases") } href="/office/?tab=purchases">Покупки</a>
+							<a class={ templ.KV("active", active == "catalog") } href="/office/?tab=catalog">Каталог</a>
+						}
+						<a class={ templ.KV("active", active == "moodle") } href="/office/?tab=moodle">Moodle</a>
+					</nav>
+					if active == "purchases" {
+						<section class="glass-block">
+							<h1>Мои покупки</h1>
+							<div class="office-table-wrap">
+								<table class="office-table">
+									<thead><tr><th>Услуга</th><th>Статус</th><th>Дата</th></tr></thead>
+									<tbody data-table="participant-purchases"><tr><td colspan="3">Загрузка…</td></tr></tbody>
+								</table>
+							</div>
+						</section>
+					} else if active == "catalog" {
+						<section class="glass-block">
+							<h1>Каталог программ</h1>
+							<p class="office-muted">Выберите программу на главной странице сайта.</p>
+							<a class="btn" href="/">Открыть каталог</a>
+						</section>
+					} else if active == "moodle" {
+						<section class="glass-block">
+							<h1>Доступ к Moodle</h1>
+							if session.MoodleAccessUnavailable {
+								<p class="office-muted">Не удалось загрузить данные для входа. Обновите страницу чуть позже.</p>
+							} else if session.MoodleUsername == "" || session.MoodlePassword == "" {
+								if session.Role == "teacher" {
+									<a class="btn" href={ moodleURL + "/login/index.php" } target="_blank" rel="noopener noreferrer">Войти в Moodle <span aria-hidden="true">↗</span></a>
+								} else {
+									<p class="office-muted">Логин и пароль появятся здесь после открытия доступа к оплаченному курсу.</p>
+								}
+							} else {
+								<dl class="office-moodle-access">
+									<dt>Логин</dt>
+									<dd><code>{ session.MoodleUsername }</code></dd>
+									<dt>Пароль, выданный платформой</dt>
+									<dd><code>{ session.MoodlePassword }</code></dd>
+								</dl>
+								<a class="btn" href={ moodleURL + "/login/index.php" } target="_blank" rel="noopener noreferrer">Войти в Moodle <span aria-hidden="true">↗</span></a>
+							}
+						</section>
+					} else {
+						<section class="glass-block">
+							if session.Role == "teacher" {
+								<h1>Группы, которые я веду</h1>
+							} else {
+								<h1>Мои группы</h1>
+							}
+							<div class="office-table-wrap">
+								<table class="office-table">
+									<thead><tr><th>Группа</th><th>Поток</th><th>Чат</th></tr></thead>
+									<tbody data-table="participant-groups"><tr><td colspan="3">Загрузка…</td></tr></tbody>
+								</table>
+							</div>
+						</section>
+					}
+				</div>
+			</main>
+			<script src="/static/office.js?v=group-teachers-20261206" defer></script>
+		</body>
+	</html>
+}
+
+templ LoginPage(demo bool) {
+	@LoginPageWithBrand(demo, "")
+}
+
+templ LoginPageWithBrand(demo bool, siteName string) {
+	<!DOCTYPE html>
+	<html lang="ru">
+		@pageHead("Вход", siteName)
+		<body>
+			@background()
+			<main class="screen-section">
+				<div class="glass-block auth-card">
+					<h1>Личный кабинет</h1>
+					<p>{ siteName }</p>
+					<form class="glass-form" method="post">
+						<div><label>Email</label><input name="email" type="email" required/></div>
+						<div><label>Пароль</label><input name="password" type="password" required/></div>
+						<button class="btn" type="submit">Войти</button>
+					</form>
+					<a class="btn glass-form-secondary" href="/office/register">Зарегистрироваться</a>
+					if demo {
+						<p><a href="/office/demo?role=participant">Демо-участник</a> · <a href="/office/demo?role=methodist">Демо-методист</a> · <a href="/office/demo?role=owner">Демо-владелец</a></p>
+					}
+				</div>
+			</main>
+			<dialog class="auth-modal" data-auth-dialog>
+				<h2 data-auth-title>Сообщение</h2>
+				<p data-auth-message></p>
+				<button class="btn" type="button" data-auth-close>Закрыть</button>
+			</dialog>
+			<script src="/static/auth.js?v=cabinet-20261129" defer></script>
+		</body>
+	</html>
+}
+
+templ RegisterPage() {
+	@RegisterPageWithBrand("")
+}
+
+templ RegisterPageWithBrand(siteName string) {
+	@registrationPage(siteName, registrationForm{}, "")
+}
+
+templ registrationPage(siteName string, form registrationForm, message string) {
+	<!DOCTYPE html>
+	<html lang="ru">
+		@pageHead("Регистрация", siteName)
+		<body>
+			@background()
+			<main class="screen-section">
+				<div class="glass-block auth-card">
+					<h1>Регистрация</h1>
+					if message != "" {
+						<p class="registration-error" role="alert">{ message }</p>
+					}
+					<form class="glass-form" method="post" action="/office/register">
+						<div>
+							<label for="registration-name">Имя</label>
+							<input id="registration-name" name="name" value={ form.Name } autocomplete="given-name" required/>
+						</div>
+						<div>
+							<label for="registration-surname">Фамилия</label>
+							<input id="registration-surname" name="surname" value={ form.Surname } autocomplete="family-name" required/>
+						</div>
+						<div>
+							<label for="registration-email">Email</label>
+							<input id="registration-email" name="email" type="email" value={ form.Email } autocomplete="email" required/>
+						</div>
+						<div>
+							<label for="registration-password">Пароль</label>
+							<input id="registration-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required/>
+						</div>
+						<label class="registration-age">
+							<input name="age_confirmed" type="checkbox" value="yes" checked?={ form.AgeConfirmed } required/>
+							<span>Подтверждаю, что мне исполнилось 18 лет</span>
+						</label>
+						<button class="btn" type="submit">Создать аккаунт</button>
+					</form>
+					<p><a href="/office/login">Уже зарегистрированы?</a></p>
+				</div>
+			</main>
+		</body>
+	</html>
+}
+
+templ registrationCodePage(siteName string, email string, message string) {
+	<!DOCTYPE html>
+	<html lang="ru">
+		@pageHead("Подтверждение почты", siteName)
+		<body>
+			@background()
+			<main class="screen-section">
+				<div class="glass-block auth-card">
+					<h1>Подтверждение почты</h1>
+					<p>Отправляем восьмизначный код на <strong>{ email }</strong>. Он действует 20 минут.</p>
+					if message != "" {
+						<p class="office-form-status" role="status">{ message }</p>
+					}
+					<form class="glass-form" method="post" action="/office/register/verify">
+						<label for="registration-code">Код из письма</label>
+						<input id="registration-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required autofocus/>
+						<button class="btn" type="submit">Подтвердить почту</button>
+					</form>
+					<form method="post" action="/office/register/resend">
+						<button class="btn" type="submit">Отправить код ещё раз</button>
+					</form>
+					<p><a href="/office/register">Изменить email</a></p>
+				</div>
+			</main>
+		</body>
+	</html>
+}
+
+templ groupSchedulePage(name string, subscribe string, events []scheduleEvent) {
+	<!DOCTYPE html>
+	<html lang="ru">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ "Расписание · " + name }</title>
+			<link rel="stylesheet" href="/static/base.css?v=layout-20261203"/>
+			<link rel="stylesheet" href="/static/office.css?v=group-teachers-20261206"/>
+		</head>
+		<body>
+			@background()
+			<main class="screen-section office-page">
+				<div class="office-container">
+					<section class="glass-block office-panel">
+						<h1>{ name }</h1>
+						<p class="office-muted">Расписание на ближайшие 60 дней. Время московское.</p>
+						<div class="office-actions"><a class="btn" href={ subscribe }>Ссылка iCal</a></div>
+						if len(events) == 0 {
+							<p>Занятий пока нет.</p>
+						} else {
+							<ul class="group-schedule">
+								for _, event := range events {
+									<li>
+										<time datetime={ event.Start.Format("2006-01-02T15:04:05Z07:00") }>{ event.when() }</time>
+										<h2>{ event.Title }</h2>
+										if event.Location != "" {
+											<p>{ event.Location }</p>
+										}
+										if event.Description != "" {
+											<p class="schedule-description">{ event.Description }</p>
+										}
+									</li>
+								}
+							</ul>
+						}
+					</section>
+				</div>
+			</main>
+		</body>
+	</html>
+}
